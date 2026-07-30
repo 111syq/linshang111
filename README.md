@@ -33,7 +33,7 @@ KIMI_MODEL=your_kimi_model
 ## Netlify 部署
 
 1. 在 Netlify 导入该仓库，构建命令设为 `npm run build`，发布目录为 `dist`。
-2. 在 Site configuration → Environment variables 中设置 `DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`、`KIMI_API_KEY` 与 `KIMI_MODEL`，不要将密钥写入仓库或任何 `VITE_*` 变量。
+2. 在 Site configuration → Environment variables 中至少设置 `DEEPSEEK_API_KEY` 与 `DEEPSEEK_MODEL`。`KIMI_API_KEY` 与 `KIMI_MODEL` 是可选备用配置，只有两项都设置时才会在 DeepSeek 不可用时自动切换到 Kimi。不要将密钥写入仓库或任何 `VITE_*` 变量。
 3. 部署时 Netlify 会构建 `netlify/functions/chat.ts`；`netlify.toml` 已将 `/api/chat` 重定向到该函数。
 4. 修改模型时只需更新对应的 `DEEPSEEK_MODEL` 或 `KIMI_MODEL` 环境变量后重新部署。
 

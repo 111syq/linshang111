@@ -21,7 +21,8 @@ export default async function handler(request: Request): Promise<Response> {
 
   const primary: Provider = { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', apiKey: process.env.DEEPSEEK_API_KEY, model: process.env.DEEPSEEK_MODEL };
   const fallback: Provider = { name: 'Kimi', baseUrl: 'https://api.moonshot.cn/v1', apiKey: process.env.KIMI_API_KEY, model: process.env.KIMI_MODEL };
-  if (!configured(primary) || !configured(fallback)) return json({ error: { code: 'NOT_CONFIGURED', message: '智能助手尚未完成 DeepSeek 和 Kimi 配置。' } }, 503);
+  // DeepSeek is sufficient for normal operation. Kimi is used only when it is fully configured.
+  if (!configured(primary)) return json({ error: { code: 'NOT_CONFIGURED', message: '智能助手尚未完成 DeepSeek 配置。' } }, 503);
 
   const route = typeof input?.currentRoute === 'string' ? input.currentRoute.slice(0, 160) : '/';
   const title = typeof input?.pageTitle === 'string' ? input.pageTitle.slice(0, 160) : '未命名页面';
@@ -43,6 +44,7 @@ export default async function handler(request: Request): Promise<Response> {
           answer = await forwardStream(primary, messages, controller.signal, (delta) => { emitted = true; send('delta', { text: delta }); });
         } catch (error) {
           if (emitted) throw error;
+          if (!configured(fallback)) throw error;
           console.warn('DeepSeek unavailable; switching to Kimi', { reason: errorCode(error) });
           activeProvider = fallback.name;
           answer = await forwardStream(fallback, messages, controller.signal, (delta) => send('delta', { text: delta }));

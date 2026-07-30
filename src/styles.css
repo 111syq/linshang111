@@ -124,7 +124,17 @@ textarea {
 .ai-assistant-composer > p { margin: 7px 2px 0; color: #98a2b3; font-size: 11px; }
 .ai-assistant-error { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: #b42318; font-size: 12px; }.ai-assistant-error button { border: 0; color: #0b4fa8; background: transparent; font-weight: 800; white-space: nowrap; }
 @keyframes aiPulse { to { opacity: .3; transform: translateY(-2px); } }
+.mini-device-stage { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #dceaff, #eaf1fb 48%, #dfe8f5); }
+.mini-device { position: relative; width: min(100%, 430px); min-height: min(100dvh, 860px); overflow: hidden; background: #f6f9fe; box-shadow: 0 28px 70px rgba(16, 42, 86, .24); }
+.mini-app { background: linear-gradient(180deg, #f7faff 0%, #eef4fb 100%); }
+.mini-statusbar { display: flex; align-items: center; justify-content: space-between; height: 20px; color: #344054; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.mini-app-header { box-shadow: 0 4px 16px rgba(16, 42, 86, .04); }
+.mini-app-content > div > section:first-child { box-shadow: 0 12px 28px rgba(11, 79, 168, .2); }
+.mini-app-content .rounded-\[18px\] { border: 1px solid rgba(217, 227, 242, .82); }
+.mini-app-content .shadow-sm { box-shadow: 0 5px 16px rgba(16, 42, 86, .06); }
+.mini-device .ai-assistant-fab-mobile { left: calc(50% + 155px); right: auto; }
 @media (max-width: 700px) { .ai-assistant-panel-desktop { width: 100%; min-width: 0; } .ai-assistant-panel-mobile { top: auto; bottom: 0; width: 100%; min-width: 0; height: clamp(360px, 50dvh, 680px); border-radius: 22px 22px 0 0; transform: translateY(105%); box-shadow: 0 -14px 40px rgba(16,42,86,.18); } .is-open .ai-assistant-panel-mobile { transform: translateY(0); } .ai-message-bubble { max-width: 91%; } }
+@media (max-width: 700px) { .mini-device-stage { display: block; min-height: 100dvh; padding: 0; background: #f6f9fe; } .mini-device { width: 100%; min-height: 100dvh; box-shadow: none; } .mini-device .ai-assistant-fab-mobile { left: auto; right: max(16px, env(safe-area-inset-right)); } .mini-statusbar { padding-top: env(safe-area-inset-top); height: calc(20px + env(safe-area-inset-top)); } }
 @media (prefers-reduced-motion: reduce) { .ai-assistant-fab, .ai-assistant-panel, .ai-assistant-backdrop { transition: none; } .ai-thinking i { animation: none; } }
 
 .completion-table-shell {

@@ -20,20 +20,22 @@ npx netlify dev
 复制 `.env.example` 为 `.env`，仅在服务端配置以下变量：
 
 ```env
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_MODEL=gpt-5.6-terra
+DEEPSEEK_API_KEY=your_deepseek_api_key
+DEEPSEEK_MODEL=your_deepseek_model
+KIMI_API_KEY=your_kimi_api_key
+KIMI_MODEL=your_kimi_model
 ```
 
-浏览器只请求 `/api/chat`；API Key 不会被打入前端包。接口使用 OpenAI 官方 SDK 与 Responses API，带输入校验、45 秒超时、按 IP 的基础频率限制和统一错误响应。
+浏览器只请求 `/api/chat`；密钥不会被打入前端包。接口默认使用 DeepSeek，若 DeepSeek 发生连接、限流或服务异常且尚未开始输出，会自动切换到 Kimi。两个供应商使用各自官方 OpenAI 兼容 Chat Completions 接口；服务端实现不再调用 OpenAI 服务或使用 OpenAI SDK。
 
 站内知识库由 `server/knowledge/documents.ts` 从 `src/data/tasks.ts`、`src/data/indicators.ts`、`src/data/departments.ts` 与 `src/data/dashboard.ts` 直接整理；更新这些真实页面数据后，知识库会随函数构建自动更新。检索实现位于 `server/knowledge/search.ts`，根据中文双字词、标题/关键词和当前页面路径挑选最多 6 段资料。
 
 ## Netlify 部署
 
 1. 在 Netlify 导入该仓库，构建命令设为 `npm run build`，发布目录为 `dist`。
-2. 在 Site configuration → Environment variables 中设置 `OPENAI_API_KEY` 与 `OPENAI_MODEL`，不要将密钥写入仓库或任何 `VITE_*` 变量。
+2. 在 Site configuration → Environment variables 中设置 `DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`、`KIMI_API_KEY` 与 `KIMI_MODEL`，不要将密钥写入仓库或任何 `VITE_*` 变量。
 3. 部署时 Netlify 会构建 `netlify/functions/chat.ts`；`netlify.toml` 已将 `/api/chat` 重定向到该函数。
-4. 修改模型时只需更新 `OPENAI_MODEL` 环境变量后重新部署。
+4. 修改模型时只需更新对应的 `DEEPSEEK_MODEL` 或 `KIMI_MODEL` 环境变量后重新部署。
 
 接口异常时，先确认 Netlify 环境变量是否存在、模型名是否可用，以及 Function 日志中的 HTTP 状态。日志不会记录 API Key 或用户完整提问内容。
 

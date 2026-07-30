@@ -128,8 +128,9 @@ function MiniAuthenticatedApp({ logout }: { logout: () => void }) {
 
   return (
     <MiniFrame>
-      <div className="min-h-screen bg-[#F6F9FE] text-ink">
-        <header className="sticky top-0 z-20 border-b border-[#D9E3F2] bg-white/95 px-4 pb-3 pt-4 backdrop-blur">
+      <div className="mini-app min-h-[100dvh] bg-[#F6F9FE] text-ink">
+        <header className="mini-app-header sticky top-0 z-20 border-b border-[#D9E3F2] bg-white/95 px-4 pb-3 pt-3 backdrop-blur">
+          <div className="mini-statusbar"><span>9:41</span><span>● ● ● ▰</span></div>
           <div className="flex items-center justify-between">
             <LogoMark compact />
             <button onClick={logout} className="flex items-center gap-1 rounded-full bg-[#F2F4F7] px-3 py-1 text-xs font-bold text-muted">
@@ -145,7 +146,7 @@ function MiniAuthenticatedApp({ logout }: { logout: () => void }) {
           </div>
         </header>
 
-        <main className="px-4 pb-24 pt-4">
+        <main className="mini-app-content px-4 pb-28 pt-4">
           {tab === 'cockpit' && isStrategy && (
             <div className="space-y-4">
               <section className="rounded-[20px] bg-gradient-to-br from-brand-700 to-brand-500 p-4 text-white shadow-lg">
@@ -280,8 +281,8 @@ function MiniAuthenticatedApp({ logout }: { logout: () => void }) {
 
 function MiniFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#EAF1FB]">
-      <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#F6F9FE] shadow-2xl">{children}</div>
+    <div className="mini-device-stage">
+      <div className="mini-device">{children}</div>
     </div>
   );
 }

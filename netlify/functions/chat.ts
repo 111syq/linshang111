@@ -4,7 +4,7 @@ declare const process: { env: Record<string, string | undefined> };
 
 type HistoryItem = { role: 'user' | 'assistant'; content: string };
 type ChatRequest = { message?: unknown; history?: unknown; currentRoute?: unknown; pageTitle?: unknown };
-type Provider = { name: 'DeepSeek' | 'Kimi'; baseUrl: string; apiKey?: string; model?: string };
+type Provider = { name: 'DeepSeek'; baseUrl: string; apiKey?: string; model?: string };
 
 const requests = new Map<string, number[]>();
 const MAX_MESSAGE_LENGTH = 2000;
@@ -20,8 +20,6 @@ export default async function handler(request: Request): Promise<Response> {
   if (message.length > MAX_MESSAGE_LENGTH) return json({ error: { code: 'MESSAGE_TOO_LONG', message: `问题最多 ${MAX_MESSAGE_LENGTH} 个字符。` } }, 400);
 
   const primary: Provider = { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', apiKey: process.env.DEEPSEEK_API_KEY, model: process.env.DEEPSEEK_MODEL };
-  const fallback: Provider = { name: 'Kimi', baseUrl: 'https://api.moonshot.cn/v1', apiKey: process.env.KIMI_API_KEY, model: process.env.KIMI_MODEL };
-  // DeepSeek is sufficient for normal operation. Kimi is used only when it is fully configured.
   if (!configured(primary)) return json({ error: { code: 'NOT_CONFIGURED', message: '智能助手尚未完成 DeepSeek 配置。' } }, 503);
 
   const route = typeof input?.currentRoute === 'string' ? input.currentRoute.slice(0, 160) : '/';
@@ -37,18 +35,9 @@ export default async function handler(request: Request): Promise<Response> {
       const timeout = setTimeout(() => controller.abort(), 45_000);
       const send = (event: string, data: unknown) => output.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
       let answer = '';
-      let activeProvider = primary.name;
-      let emitted = false;
+      const activeProvider = primary.name;
       try {
-        try {
-          answer = await forwardStream(primary, messages, controller.signal, (delta) => { emitted = true; send('delta', { text: delta }); });
-        } catch (error) {
-          if (emitted) throw error;
-          if (!configured(fallback)) throw error;
-          console.warn('DeepSeek unavailable; switching to Kimi', { reason: errorCode(error) });
-          activeProvider = fallback.name;
-          answer = await forwardStream(fallback, messages, controller.signal, (delta) => send('delta', { text: delta }));
-        }
+        answer = await forwardStream(primary, messages, controller.signal, (delta) => send('delta', { text: delta }));
         if (!answer.trim()) throw new Error('EMPTY_RESPONSE');
         send('done', { provider: activeProvider, sources: documents.map(({ title: sourceTitle, route: sourceRoute, section }) => ({ title: sourceTitle, route: sourceRoute, section })) });
       } catch (error) {

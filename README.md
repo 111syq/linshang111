@@ -1,6 +1,6 @@
 # 临商银行“十五五”战略规划执行管理平台 Demo
 
-这是一个纯静态前端演示项目，用于展示战略驾驶舱、部门工作台、战略任务、年度推进和指标任务。
+这是一个 Vite + React + TypeScript Demo，用于展示战略驾驶舱、部门工作台、战略任务、年度推进、指标任务和小程序展示版本。登录后的 PC 页面与 `/mini-program` 均提供智能助手入口。
 
 ## 启动方式
 
@@ -8,6 +8,34 @@
 npm install
 npm run dev
 ```
+
+要在本地同时运行 Netlify Function，请安装 Netlify CLI 后执行：
+
+```bash
+npx netlify dev
+```
+
+## 智能助手配置
+
+复制 `.env.example` 为 `.env`，仅在服务端配置以下变量：
+
+```env
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-5.6-terra
+```
+
+浏览器只请求 `/api/chat`；API Key 不会被打入前端包。接口使用 OpenAI 官方 SDK 与 Responses API，带输入校验、45 秒超时、按 IP 的基础频率限制和统一错误响应。
+
+站内知识库由 `server/knowledge/documents.ts` 从 `src/data/tasks.ts`、`src/data/indicators.ts`、`src/data/departments.ts` 与 `src/data/dashboard.ts` 直接整理；更新这些真实页面数据后，知识库会随函数构建自动更新。检索实现位于 `server/knowledge/search.ts`，根据中文双字词、标题/关键词和当前页面路径挑选最多 6 段资料。
+
+## Netlify 部署
+
+1. 在 Netlify 导入该仓库，构建命令设为 `npm run build`，发布目录为 `dist`。
+2. 在 Site configuration → Environment variables 中设置 `OPENAI_API_KEY` 与 `OPENAI_MODEL`，不要将密钥写入仓库或任何 `VITE_*` 变量。
+3. 部署时 Netlify 会构建 `netlify/functions/chat.ts`；`netlify.toml` 已将 `/api/chat` 重定向到该函数。
+4. 修改模型时只需更新 `OPENAI_MODEL` 环境变量后重新部署。
+
+接口异常时，先确认 Netlify 环境变量是否存在、模型名是否可用，以及 Function 日志中的 HTTP 状态。日志不会记录 API Key 或用户完整提问内容。
 
 ## 演示账号
 

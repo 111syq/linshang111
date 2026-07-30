@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo } from 'react';
 import { accounts } from '../data/accounts';
 import { useLocalStorage } from './useLocalStorage';
+import { clearAiAssistantSession } from '../components/ai-assistant/useAiChat';
 import type { SessionUser } from '../types';
 
 type AuthContextValue = {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     logout() {
       setAccount(null);
+      clearAiAssistantSession();
     },
   };
 
